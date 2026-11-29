@@ -83,6 +83,15 @@ const posts = (parsed as { posts?: unknown }).posts;
 if (!Array.isArray(posts)) {
   fail('POSTS.json must hold a "posts" list of X status addresses');
 }
+
+// Reject stray keys: a misspelled extra field would otherwise be copied
+// to the grader unnoticed, and the entry would silently name fewer
+// posts than its author meant.
+for (const key of Object.keys(parsed as Record<string, unknown>)) {
+  if (key !== "posts") {
+    fail(`POSTS.json holds an unexpected key "${key}"; only "posts" is allowed`);
+  }
+}
 if (posts.length === 0) {
   fail("POSTS.json names no posts yet; publish the X posts first");
 }
